@@ -1,0 +1,32 @@
+'use strict';
+// Suggested photos (Unsplash License). The first one is the default background.
+// Add your own rows: [name, image id, photo page id, author]
+const SUGGESTED = [
+  ['Teal flow', 'photo-1669295384050-a1d4357bd1d7', 'ERcQ81KaX9g', 'Pawel Czerwinski'],
+  ['Soft edge', 'photo-1635776062360-af423602aff3', '87PP9Zd7MNo', 'MagicPattern'],
+  ['Warm glow', 'photo-1604079628040-94301bb21b91', 'XUlsF9LYeVk', 'mymind'],
+  ['Summer blur', 'photo-1774677784301-ce5287750f70', 'UVPRU8HSdS8', 'Universtock'],
+  ['Red violet', 'photo-1604076913837-52ab5629fba9', 'tZCrFpSNiIQ', 'mymind'],
+  ['Peach', 'photo-1771814536725-74a7caab403c', 'WsaPcg512jE', 'Antonius Harel'],
+  ['Deep violet', 'photo-1635776062127-d379bfcba9f8', '8h_tctpq4h0', 'MagicPattern'],
+  ['Purple waves', 'photo-1618005182384-a83a8bd57fbe', 'E8Ufcyxz514', 'Milad Fakurian'],
+  ['Red blue paint', 'photo-1604871000636-074fa5117945', 'NTYYL9Eb9y8', 'Pawel Czerwinski'],
+  ['Marble fire', 'photo-1673720436284-a0af6c6e28cd', '9IAVdOvyUMU', 'Susan Wilkinson'],
+  ['Night ink', 'photo-1584968153986-3f5fe523b044', 'f_rcfqP7ze4', 'Pawel Czerwinski'],
+  ['Black & white ink', 'photo-1650061960655-76fbabda5965', 'tsJUj3P_I1Y', 'Susan Wilkinson'],
+  ['Green marble', 'photo-1673212815998-a6c519b96aae', '_GIAbw2Ml1E', 'Susan Wilkinson'],
+  ['Color smoke', 'photo-1541701571234-ffe036ddf1d2', 'wq1BodC0TS8', 'Lucas K'],
+  ['Pink blue smoke', 'photo-1529641484336-ef35148bab06', 'pazM9TQJ2Ck', 'Ruvim Noga'],
+  ['Blue smoke', 'photo-1598760122223-45f0f18a1bbd', 's-aktnfUOjs', 'SJ Objio'],
+  ['Violet smoke', 'photo-1516035054744-d474c5209db5', '1MpPne2pYbA', 'Yoni Kozminski'],
+  ['Magenta smoke', 'photo-1650972213629-2b8b99799d00', 'Eh0JqXcWY5g', 'engin akyurt'],
+  ['Shoreline', 'photo-1505142468610-359e7d316be0', 'sLAk1guBG90', 'Shifaaz shamoon'],
+  ['Turquoise sea', 'photo-1494879540385-bc170b0878a7', 'J3ABLQjZQBg', 'samsommer'],
+  ['Dusk', 'photo-1505051508008-923feaf90180', 'ebHCU8n7G38', 'Anton Darius'],
+  ['Orange clouds', 'photo-1503494201477-5e04f651cfe5', 'NCb50hjk-pQ', 'Jason W'],
+  ['Pink sky', 'photo-1512641406448-6574e777bec6', 'ESEnXckWlLY', 'Dewang Gupta'],
+  ['Misty forest', 'photo-1486707471592-8e7eb7e36f78', 'kbKEuU-YEIw', 'Inggrid Koe'],
+  ['Blue hills', 'photo-1548679847-1d4ff48016c7', 'k6GpdsPJSZw', 'Fabrizio Conti'],
+  ['Foggy pines', 'photo-1632307941173-5d541ea1d940', 'Ln9wvXBDqr0', 'Markos Mant'],
+  ['Quiet lake', 'photo-1610817118922-a7374b775fd9', 'BB6BKzk1xFs', 'Kevin Lien'],
+];

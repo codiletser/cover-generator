@@ -1,0 +1,122 @@
+'use strict';
+{
+  const add = (id, name, colors, painter, seeded) =>
+    defineBackground(id, { name, group: 'Geometric', colors, paint: painter, seeded });
+  const triangle = (c, N, points, from, to, x1) => {
+    const g = c.createLinearGradient(0, 0, x1 * N, 0);
+    g.addColorStop(0, from); g.addColorStop(1, to);
+    c.fillStyle = g;
+    c.beginPath();
+    points.forEach(([x, y]) => c.lineTo(x * N, y * N));
+    c.fill();
+  };
+  const all = [[0, 'Background'], [1, 'Outer'], [2, 'Inner'], [3, 'Tip']];
+
+  add('triangles', 'Triangles', all, (c, N, [bg, outer, inner, tip]) => {
+    c.fillStyle = bg; c.fillRect(0, 0, N, N);
+    // Same base on the left edge, four different tips
+    [
+      [1, bg, outer], [0.66, bg, blend(outer, '#ffffff', 0.12)],
+      [0.4, blend(bg, inner, 0.4), blend(outer, inner, 0.3)], [0.18, inner, tip],
+    ].forEach(([x, from, to]) => triangle(c, N, [[0, 0], [x, 0.5], [0, 1]], from, to, x));
+  });
+
+  add('rays', 'Rays', all, (c, N, [bg, a, b, light]) => {
+    c.fillStyle = bg; c.fillRect(0, 0, N, N);
+    const edge = [0, 0.3, 0.62, 0.85, 1];
+    [[a, blend(bg, a, 0.3)], [blend(bg, a, 0.5), a], [blend(a, b, 0.6), b], [a, light]].forEach(([from, to], i) => {
+      for (const y of [0, 1]) triangle(c, N, [[1, 0.5], [edge[i], y], [edge[i + 1], y]], from, to, 1);
+    });
+  });
+
+  add('stripes', 'Stripes', [[0, 'Main'], [1, 'Glow']], (c, N, [base, glow], seed) => {
+    const r = rng(seed);
+    const g = c.createRadialGradient(N*0.3, N*0.5, 0, N*0.5, N*0.5, N*0.8);
+    g.addColorStop(0, glow); g.addColorStop(1, base);
+    c.fillStyle = g; c.fillRect(0, 0, N, N);
+    const step = N / 43;
+    for (let x = 0; x < N; x += step) {
+      const l = c.createLinearGradient(x, 0, x + step, 0);
+      l.addColorStop(0, css(mix(rgb(glow), [255,255,255], 0.3), (0.3 + r() * 0.35) * (1 - x / N * 0.7)));
+      l.addColorStop(1, base + '00');
+      c.fillStyle = l; c.fillRect(x, 0, step, N);
+    }
+  }, true);
+
+  add('columns', 'Columns', [[0, 'Top'], [1, 'Middle'], [2, 'Bottom'], [3, 'Shine']], (c, N, [a, b, d, light], seed) => {
+    const w = N / 6, r = rng(seed);
+    for (let i = 0; i < 6; i++) {
+      const mid = 0.45 + r() * 0.35;
+      const v = c.createLinearGradient(0, 0, 0, N);
+      v.addColorStop(0, a); v.addColorStop(mid - 0.32, a);
+      v.addColorStop(mid, b); v.addColorStop(1, d);
+      c.fillStyle = v; c.fillRect(i * w, 0, w + 1, N);
+      const h = c.createLinearGradient(i * w, 0, (i + 1) * w, 0);
+      h.addColorStop(0, css(rgb(light), 0.2)); h.addColorStop(1, light + '00');
+      c.fillStyle = h; c.fillRect(i * w, N * 0.2, w, N * 0.8);
+      for (let j = 0; j < 6; j++) {
+        c.fillStyle = css(r() > 0.5 ? [255,255,255] : [0,0,0], r() * 0.07);
+        c.fillRect(i * w, j * w, w, w);
+      }
+    }
+  }, true);
+
+  add('grid', 'Grid', [[0, 'Bottom left'], [1, 'Top right'], [2, 'Bottom right']], (c, N, [a, b, d]) => {
+    const A = rgb(a), B = rgb(b), C = rgb(d), TL = mix(A, B, 0.25);
+    const at = (u, v) => css(mix(mix(TL, B, u), mix(A, C, u), v));
+    const cols = 6, rows = 4;
+    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+      const x0 = Math.round(i*N/cols), y0 = Math.round(j*N/rows);
+      const x1 = Math.round((i+1)*N/cols), y1 = Math.round((j+1)*N/rows);
+      const g = c.createLinearGradient(x0, 0, x1, 0);
+      g.addColorStop(0, at(Math.max(0, i/5 - 0.06), j/3));
+      g.addColorStop(1, at(Math.min(1, i/5 + 0.06), j/3));
+      c.fillStyle = g; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+    }
+  });
+}
+
+// Modern flat shapes
+{
+  const colors = [[0, 'Base'], [1, 'Accent'], [2, 'Second accent'], [3, 'Light']];
+  const add = (id, name, paint, seeded) =>
+    defineBackground(id, { name, group: 'Geometric', colors, paint, seeded });
+
+  add('rings', 'Rings', (c, N, [base, a, b, light], seed) => {
+    const r = rng(seed), x = N * (0.6 + r() * 0.35), y = N * (0.6 + r() * 0.35);
+    c.fillStyle = base; c.fillRect(0, 0, N, N);
+    const ring = [a, base, b, base, light, base];
+    for (let i = 12; i > 0; i--) {
+      c.fillStyle = ring[i % ring.length];
+      c.beginPath(); c.arc(x, y, N * 0.085 * i, 0, 7); c.fill();
+    }
+  }, true);
+
+  add('blocks', 'Blocks', (c, N, palette, seed) => {
+    const r = rng(seed), n = 4, s = N / n;
+    for (let row = 0; row < n; row++) for (let col = 0; col < n; col++) {
+      const first = Math.floor(r() * 4), second = (first + 1 + Math.floor(r() * 3)) % 4;
+      const shape = Math.floor(r() * 4), turn = Math.floor(r() * 4);
+      c.save();
+      c.translate((col + 0.5) * s, (row + 0.5) * s); c.rotate(turn * Math.PI / 2);
+      c.fillStyle = palette[first]; c.fillRect(-s/2 - 0.5, -s/2 - 0.5, s + 1, s + 1);
+      c.fillStyle = palette[second];
+      c.beginPath();
+      if (shape === 0) { c.moveTo(-s/2, -s/2); c.arc(-s/2, -s/2, s, 0, Math.PI/2); }
+      if (shape === 1) c.arc(0, s/2, s/2, Math.PI, 0);
+      if (shape === 2) { c.moveTo(-s/2, -s/2); c.lineTo(s/2, s/2); c.lineTo(-s/2, s/2); }
+      c.fill();
+      c.restore();
+    }
+  }, true);
+
+  add('dots', 'Halftone', (c, N, [base, a, b]) => {
+    c.fillStyle = base; c.fillRect(0, 0, N, N);
+    const n = 24, s = N / n;
+    for (let row = 0; row < n; row++) for (let col = 0; col < n; col++) {
+      const t = (col + row) / (2 * n - 2);
+      c.fillStyle = blend(b, a, t);
+      c.beginPath(); c.arc((col + 0.5) * s, (row + 0.5) * s, s * 0.52 * t * t, 0, 7); c.fill();
+    }
+  });
+}

@@ -1,0 +1,14 @@
+# Logos belong to their owners: keep them out of the repo
+logo*.svg
+logo*.png
+
+# Old files, no longer used
+/templates/
+/lib/
+
+# Temporary icon: delete this line after replacing it with your own
+assets/img/icon.svg
+
+# Private notes: only the README is published
+/*.md
+!/README.md
