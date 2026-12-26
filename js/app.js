@@ -108,6 +108,19 @@ function layoutPanel(form) {
       })));
       form.append(field(label, color(s[key], set)));
     }
+    else if (type === 'ink') {
+      // extra: suggested colors built from the current settings; '' keeps the automatic color
+      const pickInk = value => { s[key] = value; update(); };
+      const auto = button('Automatic', () => pickInk(''), !s[key]);
+      const input = color(s[key] || (lum(s.band) < 0.42 ? '#ffffff' : '#000000'), set);
+      input.onchange = update;
+      form.append(field(label, input), el('div', { className: 'dots' }, ...extra(s).map(value => {
+        const b = el('button', { type: 'button', title: value, onclick: () => pickInk(value) });
+        b.style.background = value;
+        b.setAttribute('aria-pressed', s[key] === value);
+        return b;
+      })), el('div', { className: 'tools' }, auto));
+    }
     else form.append(field(label, el('input', { type: 'text', value: s[key], oninput: e => set(e.target.value) })));
   }
 }

@@ -85,7 +85,7 @@ form.split{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidde
 .pick>button{margin-bottom:12px}
 .results button[aria-pressed=true] img{outline:2px solid #1d1d1f;outline-offset:-2px}
 h1{display:flex;align-items:center;gap:6px}
-h1 img{margin-right:4px}
+h1 svg{margin-right:4px}
 h1 span{font-weight:400;color:#77777f}
 .drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px;border:1.5px dashed #c9c9d1;border-radius:12px;background:#fafafb;cursor:pointer;text-align:center}
 .drop b{font-size:13px;font-weight:600;color:#1c1c1e}
