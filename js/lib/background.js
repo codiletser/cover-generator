@@ -42,7 +42,7 @@ function paintLayer(c, w, h, tint) {
   const art = canvas(n, n);
   BACKGROUNDS[bg.type].paint(art.getContext('2d'), n, bg.colors, bg.seed);
   // Shapes keep their proportions (cropped to the box); color fields stretch to fit it
-  if (['rings', 'blocks', 'dots', 'disc'].includes(bg.type)) {
+  if (['rings', 'blocks', 'dots', 'disc', 'circles'].includes(bg.type)) {
     const side = Math.max(w, h);
     c.drawImage(art, (w - side) / 2, (h - side) / 2, side, side);
   } else c.drawImage(art, 0, 0, w, h);

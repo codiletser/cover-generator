@@ -29,6 +29,7 @@ const PALETTE_GROUPS = {
   },
   'Modern': {
     'Lime':       ['#0d0d0d', '#c6ff00', '#5b5bff', '#f5ffd1'],
+    'Lagoon':     ['#003b3b', '#00a6a6', '#ff7a3d', '#9ff2e4'],
     'Aurora':     ['#0b1026', '#3ee6c4', '#7b5cff', '#d7fff5'],
     'Peach':      ['#ffb59a', '#ff6f61', '#ffd6a5', '#fff1e6'],
     'Cobalt':     ['#1f3bd6', '#f3ead8', '#ff6b35', '#ffffff'],

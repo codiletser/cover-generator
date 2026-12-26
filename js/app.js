@@ -224,6 +224,7 @@ function aboutPanel(form) {
   const link = (name, href) => el('a', { href, target: '_blank', rel: 'noopener' }, name);
   form.append(el('h2', {}, 'Credits'),
     el('p', {}, 'Made by ', link('codiletser', 'https://github.com/codiletser'), '.'),
+    el('p', {}, 'Made with love for Mimi \u2665'),
     el('p', {}, 'Source code: ', link('github.com/codiletser/cover-generator', 'https://github.com/codiletser/cover-generator'), '.'));
   section('Tips',
     'Pick a layout, then a background, then adjust its colors. Changing one keeps the others.',

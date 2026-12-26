@@ -110,6 +110,38 @@
     }
   }, true);
 
+  add('swirl', 'Swirl', (c, N, [base, a, b, light]) => {
+    c.fillStyle = light; c.fillRect(0, 0, N, N);
+    const ox = -0.12 * N, oy = -0.08 * N, count = 14, from = -0.75, to = 2;
+    const polar = (angle, r) => [ox + Math.cos(angle) * r, oy + Math.sin(angle) * r];
+    const inks = [b, blend(light, a, 0.35), b, base, blend(b, light, 0.35), a];
+    for (let i = 0; i < count; i++) {
+      const start = from + (to - from) * i / count, end = from + (to - from) * (i + 1) / count;
+      const g = c.createLinearGradient(ox, oy, ...polar((start + end) / 2 + 0.2, N * 1.5));
+      g.addColorStop(0.1, light); g.addColorStop(0.55, inks[i % inks.length]); g.addColorStop(1, inks[(i + 3) % inks.length]);
+      c.fillStyle = g;
+      c.beginPath();
+      c.moveTo(ox, oy);
+      c.quadraticCurveTo(...polar(start + 0.7, N * 0.85), ...polar(start, N * 2));
+      c.lineTo(...polar(end, N * 2));
+      c.quadraticCurveTo(...polar(end + 0.7, N * 0.85), ox, oy);
+      c.fill();
+    }
+  });
+
+  add('circles', 'Circles', (c, N, [base, a, , light]) => {
+    c.fillStyle = base; c.fillRect(0, 0, N, N);
+    const s = N / 3;
+    const at = t => t < 0.5 ? blend(base, a, Math.max(0, t) * 2) : blend(a, light, Math.min(1, t) * 2 - 1);
+    for (let row = 0; row < 3; row++) for (let col = 0; col < 3; col++) {
+      const t = (row + col) / 4, x = col * s, y = row * s;
+      const g = c.createLinearGradient(x, y, x + s, y + s);
+      g.addColorStop(0, at(t - 0.1)); g.addColorStop(1, at(t + 0.3));
+      c.fillStyle = g;
+      c.beginPath(); c.arc(x + s/2, y + s/2, s/2, 0, 7); c.fill();
+    }
+  });
+
   add('dots', 'Halftone', (c, N, [base, a, b]) => {
     c.fillStyle = base; c.fillRect(0, 0, N, N);
     const n = 24, s = N / n;

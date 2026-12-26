@@ -79,5 +79,11 @@
       [[0, light], [0.2, b], [0.5, base], [0.5001, light], [0.7, b], [1, base]]), N);
   });
 
+  add('halo', 'Halo', four, (c, N, [base, a, b, light]) => {
+    fill(c, stops(c.createLinearGradient(0, 0, 0, N), [[0, blend(base, a, 0.6)], [0.55, light], [0.9, b]]), N);
+    fill(c, stops(c.createRadialGradient(N*0.5, N*0.72, 0, N*0.5, N*0.72, N*0.55),
+      [[0, light], [0.36, light], [0.5, a], [0.68, base], [0.8, base], [1, base + '00']]), N);
+  });
+
   add('solid', 'Solid', [[0, 'Color']], (c, N, [base]) => fill(c, base, N));
 }
