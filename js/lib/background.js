@@ -9,6 +9,18 @@ const STOCK = {
     ['New music', 'waves', 'New music', 19], ['Station', 'triangles', 'Station', 1],
     ['Discovery', 'rays', 'Discovery', 1],
   ],
+  'AutoMix': [
+    ['Red', 'squares', ['#fa0018', '#ff5c6c', '#a00010', '#ffd0d4'], 1],
+    ['Blue', 'squares', ['#4570da', '#8aa6ee', '#2a4a9a', '#d5e0fb'], 1],
+    ['Olive', 'squares', ['#b0a400', '#d8cc33', '#6e6600', '#f3eeb0'], 1],
+  ],
+  'Genres': [
+    ['Relax', 'lines', ['#d4ffe3', '#86f5b0', '#2fbf71', '#f2fff7'], 1],
+    ['Eurodance', 'star', ['#520a30', '#f54d80', '#9a0048', '#f8c8c8'], 1],
+    ['Disco', 'mirrorball', ['#04372a', '#08b86a', '#2c52c8', '#c2eedb'], 4],
+    ['Viral', 'heart', ['#520a30', '#f54d80', '#cc3366', '#ffd1dc'], 1],
+    ['Beach', 'lineart', ['#f2e6ae', '#fbbc2e', '#e08a00', '#fff8d8'], 3],
+  ],
   'Country playlists': [
     ['Columns', 'columns', 'Midnight pink', 11],
     ['Grid', 'grid', ['#0b00a8', '#c8001e', '#e8ddf8', '#8070d8'], 1],
@@ -42,7 +54,7 @@ function paintLayer(c, w, h, tint) {
   const art = canvas(n, n);
   BACKGROUNDS[bg.type].paint(art.getContext('2d'), n, bg.colors, bg.seed);
   // Shapes keep their proportions (cropped to the box); color fields stretch to fit it
-  if (['rings', 'blocks', 'dots', 'disc', 'circles'].includes(bg.type)) {
+  if (['rings', 'blocks', 'dots', 'disc', 'circles', 'squares', 'star', 'mirrorball', 'heart', 'lineart'].includes(bg.type)) {
     const side = Math.max(w, h);
     c.drawImage(art, (w - side) / 2, (h - side) / 2, side, side);
   } else c.drawImage(art, 0, 0, w, h);

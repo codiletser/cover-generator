@@ -370,5 +370,5 @@ loadRemote(PHOTOS[0].url, img => {
   bg.type = 'photo'; group = 'Photo';
   suggestBand(); update();
 }, () => { if (group === 'Photo' && bg.type === 'waves') { group = 'Stock'; update(); } });
-Promise.all(['400 100px Inter', '600 100px Inter', '700 100px Inter', '500 100px Figtree', '800 100px Figtree', '600 100px "Barlow Condensed"', '900 100px Archivo']
+Promise.all(['400 100px Inter', '600 100px Inter', '700 100px Inter', '500 100px Figtree', '800 100px Figtree', '700 100px "Sofia Sans Extra Condensed"', '900 100px Archivo']
   .map(f => document.fonts.load(f))).finally(update);

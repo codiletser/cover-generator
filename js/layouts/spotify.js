@@ -4,9 +4,9 @@
   // Closest free matches to the Spotify typefaces
   const SANS = 'Figtree, ' + FONT;
   const WIDE = 'Archivo, ' + FONT;
-  const NARROW = '"Barlow Condensed", ' + FONT;
+  const NARROW = '"Sofia Sans Extra Condensed", ' + FONT;
   // name: [family, weight]
-  const FONTS = { sans: [SANS, 800], medium: [SANS, 500], wide: [WIDE, 900], narrow: [NARROW, 600] };
+  const FONTS = { sans: [SANS, 800], medium: [SANS, 500], wide: [WIDE, 900], narrow: [NARROW, 700] };
   const FONT_NAMES = { sans: 'Rounded bold', medium: 'Rounded medium', wide: 'Wide heavy', narrow: 'Condensed' };
   const BRIGHT = ['#f037a5','#ffa42b','#ff7164','#f89ad0','#d8a6fb','#96c80f','#17d1a6','#fde54e','#c5b0d5','#8fbcf9','#afaffd','#ff4632'];
   const ACCENTS = ['#ffffff','#fde54e','#ff5fc4','#b388ff','#ff2d2d','#ffd27f','#1ed760','#121212'];
@@ -33,7 +33,7 @@
         panel(c, 0, S*0.55, S, S*0.45, g);
       }
       const [family, weight] = FONTS[s.font];
-      const size = S * { large: 0.135, medium: 0.105, small: 0.072 }[s.size];
+      const size = S * { large: 0.135, medium: 0.105, small: 0.072 }[s.size] * (s.font === 'narrow' ? 1.15 : 1);
       // [x, alignment, max width]
       const [x, align, max] = {
         bottom: [0.055, 'left', 0.9], low: [0.5, 'center', 0.9], corner: [0.955, 'right', 0.76],
@@ -73,18 +73,70 @@
       ['title','text','Title (use | for a new line)','megahits'],
       ['font','select','Font','sans', FONT_NAMES],
       ['fill','color','Color','#ff4632', ['#ff4632','#f037a5','#a7c55a','#c9e4dc', ...BRIGHT.slice(1, 9)]],
+      ['border','select','Photo','frame',{frame:'With border',full:'Edge to edge'}],
     ],
     render(c, S, s) {
       panel(c, 0, 0, S, S, s.fill);
       const [family, weight] = FONTS[s.font];
-      const size = S * 0.125;
+      // Condensed letters are narrow, so they can be taller
+      const size = S * (s.font === 'narrow' ? 0.155 : 0.125);
+      const full = s.border === 'full';
+      // White on the color when edge to edge, unless the color is very light
+      const color = full && textColor === 'auto' ? (lum(s.fill) > 0.7 ? '#000' : '#fff') : inkOn(s.fill);
       // Right aligned beside the logo; a second line pushes the photo down
       const lines = wrap(c, s.title, size, S*0.76, weight, family).filter(Boolean).slice(0, 2);
       const top = lines.length > 1 ? 0.40 : 0.30;
-      drawBackground(c, S*0.022, S*top, S*0.956, S*(0.978 - top));
+      if (full) drawBackground(c, 0, S*(top - 0.08), S, S*(1.08 - top));
+      else drawBackground(c, S*0.022, S*top, S*0.956, S*(0.978 - top));
       lines.forEach((line, i) => text(c, line, S*0.96, S * (0.142 + i*0.155),
-        size, S*0.76, inkOn(s.fill), weight, 'right', family));
-      drawLogo(c, S, inkName(s.fill));
+        size, S*0.76, color, weight, 'right', family));
+      drawLogo(c, S, color === '#000' || color === paint('black') ? 'black' : 'white');
+    },
+  });
+
+  const SOFT = ['#e8a0dc','#d8ddff','#f7d7c4','#c9e4dc','#fde54e','#ffa42b','#8fbcf9','#17d1a6'];
+  defineLayout('lowerband', {
+    brand: 'spotify',
+    name: 'Lower Band',
+    fields: [
+      ['title','text','Title (use | for a new line)','Essential|New Wave'],
+      ['font','select','Font','sans', FONT_NAMES],
+      ['fill','color','Color','#e8a0dc', SOFT],
+      ['border','select','Photo','frame',{frame:'With border',full:'Edge to edge'}],
+    ],
+    render(c, S, s) {
+      panel(c, 0, 0, S, S, s.fill);
+      const [family, weight] = FONTS[s.font];
+      const size = S * (s.font === 'narrow' ? 0.12 : 0.098);
+      const lines = wrap(c, s.title, size, S*0.9, weight, family).filter(Boolean).slice(0, 2);
+      const edge = s.border === 'full' ? 0 : S*0.022;
+      drawBackground(c, edge, edge, S - 2*edge, S*0.7 - edge);
+      lines.forEach((line, i) => text(c, line, S*0.045, S*0.925 - (lines.length - 1 - i) * size*1.08,
+        size, S*0.9, inkOn(s.fill), weight, 'left', family));
+      drawLogo(c, S);
+    },
+  });
+
+  defineLayout('mix', {
+    brand: 'spotify',
+    name: 'Mix',
+    fields: [
+      ['title','text','Title (use | for a new line)','2000s Mix'],
+      ['font','select','Font','sans', FONT_NAMES],
+      ['fill','color','Color','#f3dcc0', ['#f3dcc0','#dfae72','#57a0f5','#ecd5ff','#9b8cff','#1ed760','#fde54e','#ff7164']],
+    ],
+    render(c, S, s) {
+      drawBackground(c, 0, 0, S, S);
+      const [family, weight] = FONTS[s.font];
+      const size = S * (s.font === 'narrow' ? 0.105 : 0.082);
+      const lines = wrap(c, s.title, size, S*0.84, weight, family).filter(Boolean).slice(0, 2);
+      // The bar grows upwards with a second line
+      const height = S*0.118 + (lines.length - 1) * size*1.05, top = S*0.935 - height;
+      panel(c, 0, top, S*0.042, height, s.fill);
+      panel(c, S*0.08, top, S*0.92, height, s.fill);
+      lines.forEach((line, i) => text(c, line, S*0.11, top + S*0.059 + size*0.34 + i*size*1.05,
+        size, S*0.86, inkOn(s.fill), weight, 'left', family));
+      drawLogo(c, S, s.fill);
     },
   });
 }

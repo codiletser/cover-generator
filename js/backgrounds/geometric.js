@@ -2,6 +2,103 @@
 {
   const add = (id, name, colors, painter, seeded) =>
     defineBackground(id, { name, group: 'Geometric', colors, paint: painter, seeded });
+  // Squares inside squares, each one a bit darker
+  add('squares', 'Squares', [[0, 'Color']], (c, N, [base]) => {
+    for (let i = 0; i <= 7; i++) {
+      const inset = Math.round(i * 0.048 * N);
+      c.fillStyle = blend(base, '#000000', i / 14);
+      c.fillRect(inset, inset, N - 2 * inset, N - 2 * inset);
+    }
+  });
+
+  // Thin lines that fall straight and bend towards the bottom right corner
+  add('lines', 'Lines', [[0, 'Background'], [1, 'Lines']], (c, N, [base, ink]) => {
+    c.fillStyle = base; c.fillRect(0, 0, N, N);
+    c.strokeStyle = ink; c.lineWidth = N * 0.008;
+    const count = 24;
+    for (let i = 0; i < count; i++) {
+      const x = (i + 0.5) * N / count, t = i / count;
+      c.beginPath();
+      c.moveTo(x, -N * 0.02);
+      c.lineTo(x, N * (0.3 + 0.25 * t));
+      c.bezierCurveTo(x, N * (0.72 + 0.14 * t), x + (N - x) * 0.3, N * (0.9 + 0.08 * t), N * 1.02, N * (0.93 + 0.08 * t));
+      c.stroke();
+    }
+  });
+
+  // Kaleidoscope star: sixteen triangles around the center and a few dots
+  add('star', 'Star', [[0, 'Dark'], [1, 'Accent'], [2, 'Middle'], [3, 'Light']], (c, N, [dark, a, mid, light]) => {
+    const edge = [[0,0],[.25,0],[.5,0],[.75,0],[1,0],[1,.25],[1,.5],[1,.75],[1,1],[.75,1],[.5,1],[.25,1],[0,1],[0,.75],[0,.5],[0,.25]];
+    const inks = [dark, a, light, mid]; // repeats every quarter turn, like a pinwheel
+    edge.forEach((point, i) => {
+      const next = edge[(i + 1) % edge.length];
+      c.fillStyle = c.strokeStyle = inks[i % inks.length];
+      c.lineWidth = 1;
+      c.beginPath(); c.moveTo(N/2, N/2); c.lineTo(point[0]*N, point[1]*N); c.lineTo(next[0]*N, next[1]*N); c.closePath();
+      c.fill(); c.stroke();
+    });
+    c.fillStyle = light;
+    [[.15,.15,.032], [.82,.25,.016], [.4,.6,.014], [.73,.72,.028]].forEach(([x, y, r]) => {
+      c.beginPath(); c.arc(x*N, y*N, r*N, 0, 7); c.fill();
+    });
+  });
+
+  // A tiled ball over rays of light
+  add('mirrorball', 'Disco ball', [[0, 'Background'], [1, 'Tiles'], [2, 'Rays'], [3, 'Light']], (c, N, [base, a, b, light], seed) => {
+    const r = rng(seed), x = N * 0.5, y = N * 0.46, radius = N * 0.32;
+    c.fillStyle = base; c.fillRect(0, 0, N, N);
+    for (let i = 0; i < 14; i++) {
+      const from = i / 14 * Math.PI * 2 + 0.2;
+      c.fillStyle = i === 3 || i === 9 ? b : blend(base, a, i % 2 ? 0.28 : 0.1);
+      c.beginPath(); c.moveTo(x, y); c.arc(x, y, N * 1.2, from, from + Math.PI / 14 * 1.3); c.fill();
+    }
+    c.save();
+    c.beginPath(); c.arc(x, y, radius, 0, 7); c.clip();
+    const tile = radius / 2.5;
+    const inks = [a, b, light, blend(a, light, 0.5), blend(a, b, 0.5), blend(base, a, 0.4)];
+    const above = [];
+    for (let row = 0, left; row < 5; row++) for (let col = 0; col < 5; col++) {
+      // Never the same color as the tile to the left or above
+      const free = inks.filter(ink => ink !== left && ink !== above[col]);
+      c.fillStyle = left = above[col] = free[Math.floor(r() * free.length)];
+      c.fillRect(x - radius + col * tile, y - radius + row * tile, tile + 1, tile + 1);
+    }
+    c.restore();
+  }, true);
+
+  // Hearts inside hearts, drawn in square pixels with ordered dithering
+  add('heart', 'Pixel heart', [[0, 'Dark'], [1, 'Accent'], [2, 'Top']], (c, N, [dark, a, top]) => {
+    const n = 76, s = N / n;
+    const bayer = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+    const inside = (u, v) => (u*u + v*v - 1) ** 3 - u*u * v*v*v <= 0;
+    for (let row = 0; row < n; row++) for (let col = 0; col < n; col++) {
+      const u = (col + 0.5) / n * 2 - 1, v = 1 - (row + 0.5) / n * 2 - 0.04;
+      // Size of the heart that passes through this pixel
+      let low = 0.01, high = 4;
+      for (let i = 0; i < 14; i++) {
+        const k = (low + high) / 2;
+        if (inside(u / k, v / k)) high = k; else low = k;
+      }
+      const wave = low < 0.2 ? 0 : 0.5 - 0.62 * Math.cos((low - 0.2) / 0.34 * Math.PI * 2);
+      const on = wave > (bayer[(row % 4) * 4 + col % 4] + 0.5) / 16;
+      c.fillStyle = on ? blend(top, a, Math.min(1, row / n * 1.8)) : dark;
+      c.fillRect(Math.floor(col * s), Math.floor(row * s), Math.ceil(s), Math.ceil(s));
+    }
+  });
+
+  // Loose thin strokes: circles, ellipses and one bent line
+  add('lineart', 'Line art', [[0, 'Background'], [1, 'Line']], (c, N, [base, ink], seed) => {
+    const r = rng(seed), v = (from, to) => (from + r() * (to - from)) * N;
+    c.fillStyle = base; c.fillRect(0, 0, N, N);
+    c.strokeStyle = ink; c.lineWidth = N * 0.008; c.lineJoin = 'round';
+    const x = v(0.42, 0.58), y = v(0.5, 0.6), big = v(0.34, 0.42);
+    c.beginPath(); c.arc(x, y, big, 0, 7); c.stroke();
+    const ex = x + v(-0.08, 0.08), ey = y - big * 0.7, width = v(0.2, 0.27);
+    for (const k of [1, 0.77]) { c.beginPath(); c.ellipse(ex, ey, width * k, width * k * 0.58, 0, 0, 7); c.stroke(); }
+    const bend = v(0.25, 0.42);
+    c.beginPath(); c.moveTo(-N * 0.02, v(0.05, 0.12)); c.lineTo(bend, v(0.05, 0.12)); c.lineTo(bend + v(0.03, 0.08), ey + v(0.05, 0.1)); c.stroke();
+  }, true);
+
   const triangle = (c, N, points, from, to, x1) => {
     const g = c.createLinearGradient(0, 0, x1 * N, 0);
     g.addColorStop(0, from); g.addColorStop(1, to);

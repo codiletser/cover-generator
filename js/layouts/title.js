@@ -4,7 +4,7 @@ defineLayout('title', {
   fields: [
     ['title','text','Title (use | for a new line)','Today’s|Hits'],
     ['sub','text','Lighter second line (optional)',''],
-    ['pos','select','Position','bottom',{top:'Top left',center:'Centered',bottom:'Bottom left'}],
+    ['pos','select','Position','bottom',{corner:'Small, top left (with logo)',top:'Top left',center:'Centered',bottom:'Bottom left'}],
     ['shade','select','Darken behind text','auto',{auto:'On photos (bottom)',on:'Always (bottom)',off:'Never'}],
   ],
   render(c, S, s) {
@@ -14,6 +14,16 @@ defineLayout('title', {
       const g = c.createLinearGradient(0, S*0.5, 0, S);
       g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.72)');
       c.fillStyle = g; c.fillRect(0, S*0.5, S, S*0.5);
+    }
+    if (s.pos === 'corner') {
+      // Two small lines beside the logo; the first one is the lighter of the two
+      const small = S * 0.065;
+      const parts = [...s.title.split('|'), s.sub].filter(Boolean);
+      const color = ink(c, 0.04, 0.03, 0.4, 0.14);
+      parts.forEach((line, i) => text(c, line, S*0.045, S*0.083 + i*small*1.18, small, S*0.6,
+        paint(color, i === 0 && parts.length > 1 ? 0.7 : 1)));
+      drawLogo(c, S);
+      return;
     }
     const size = S * 0.115, lh = size * 1.06, center = s.pos === 'center';
     const lines = wrap(c, s.title, size, S * 0.87).filter(Boolean).map(t => [t, 1]);
