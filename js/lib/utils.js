@@ -28,6 +28,47 @@ function setFont(c, size, weight, family = FONT) {
   c.letterSpacing = `${-size * 0.02}px`;
 }
 
+// Safari (also on iPhone) ignores ctx.filter, so test it by blurring one pixel
+const HAS_FILTER = (() => {
+  const c = canvas(9, 9).getContext('2d');
+  c.filter = 'blur(2px)';
+  c.fillRect(4, 4, 1, 1);
+  return c.getImageData(2, 4, 1, 1).data[3] > 0;
+})();
+
+// Blur without ctx.filter: three box passes are close to a Gaussian of that radius
+function boxBlur(target, radius) {
+  const r = Math.round(radius);
+  if (r < 1) return target;
+  const x = target.getContext('2d'), { width: w, height: h } = target;
+  const image = x.getImageData(0, 0, w, h), d = image.data;
+  let src = new Float32Array(d.length), out = new Float32Array(d.length);
+  for (let i = 0; i < d.length; i += 4) { // premultiply so transparent pixels add no color
+    const a = d[i + 3] / 255;
+    src[i] = d[i] * a; src[i + 1] = d[i + 1] * a; src[i + 2] = d[i + 2] * a; src[i + 3] = d[i + 3];
+  }
+  // Average each line over 2r+1 pixels, repeating the edge pixel outside
+  const pass = (lines, length, lineStep, step) => {
+    for (let l = 0; l < lines; l++) for (let k = 0; k < 4; k++) {
+      const at = i => l * lineStep + Math.min(length - 1, Math.max(0, i)) * step + k;
+      let sum = 0;
+      for (let i = -r; i <= r; i++) sum += src[at(i)];
+      for (let i = 0; i < length; i++) {
+        out[at(i)] = sum / (2 * r + 1);
+        sum += src[at(i + r + 1)] - src[at(i - r)];
+      }
+    }
+    [src, out] = [out, src];
+  };
+  for (let n = 0; n < 3; n++) { pass(h, w, w * 4, 4); pass(w, h, 4, w * 4); }
+  for (let i = 0; i < d.length; i += 4) {
+    const a = src[i + 3], k = a ? 255 / a : 0;
+    d[i] = src[i] * k; d[i + 1] = src[i + 1] * k; d[i + 2] = src[i + 2] * k; d[i + 3] = a;
+  }
+  x.putImageData(image, 0, 0);
+  return target;
+}
+
 let textShadow = false;
 
 // One line of text, shrunk if wider than maxW

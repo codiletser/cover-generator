@@ -15,6 +15,11 @@ function drawPhoto(c, x, y, w, h, filter = 'none', tint) {
     if (filter !== 'none') c.filter = 'grayscale(1)';
     c.drawImage(img, x - (dw - w) * photo.x, y - (dh - h) * photo.y, dw, dh);
     c.filter = 'none';
+    if (filter !== 'none' && !HAS_FILTER) { // same black & white through a blend mode
+      c.globalCompositeOperation = 'saturation';
+      c.fillStyle = '#808080'; c.fillRect(x, y, w, h);
+      c.globalCompositeOperation = 'source-over';
+    }
     if (filter === 'tint') {
       c.globalCompositeOperation = 'multiply';
       c.fillStyle = tint; c.fillRect(x, y, w, h);

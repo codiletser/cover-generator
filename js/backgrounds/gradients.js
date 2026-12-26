@@ -14,15 +14,19 @@
     const p = () => (r() * 1.6 - 0.3) * N;
     for (let i = 0; i < 6; i++) {
       const col = i === 4 ? mix(rgb(base), [0,0,0], 0.4) : cols[i % 2];
-      c.filter = `blur(${(18 + r() * 40) * N / 600}px)`;
-      const g = c.createLinearGradient(p(), p(), p(), p());
+      const soft = (18 + r() * 40) * N / 600;
+      // Without ctx.filter, draw the shape small, blur it and scale it up
+      const layer = HAS_FILTER ? null : canvas(150, 150), x = layer ? layer.getContext('2d') : c;
+      if (layer) x.scale(150 / N, 150 / N); else c.filter = `blur(${soft}px)`;
+      const g = x.createLinearGradient(p(), p(), p(), p());
       g.addColorStop(0, css(col, 0.95)); g.addColorStop(1, css(col, 0));
-      c.fillStyle = g;
-      c.beginPath();
-      c.moveTo(p(), -0.2 * N);
-      c.bezierCurveTo(p(), p(), p(), p(), p(), 1.2 * N);
-      c.bezierCurveTo(p(), p(), p(), p(), p(), -0.2 * N);
-      c.fill();
+      x.fillStyle = g;
+      x.beginPath();
+      x.moveTo(p(), -0.2 * N);
+      x.bezierCurveTo(p(), p(), p(), p(), p(), 1.2 * N);
+      x.bezierCurveTo(p(), p(), p(), p(), p(), -0.2 * N);
+      x.fill();
+      if (layer) c.drawImage(boxBlur(layer, soft * 150 / N), 0, 0, N, N);
     }
     c.filter = 'none';
   }, true);

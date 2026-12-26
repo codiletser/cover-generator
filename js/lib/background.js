@@ -61,6 +61,11 @@ function drawBackground(c, x, y, w, h, tint = bg.tint) {
     const small = canvas(Math.round(w * k), Math.round(h * k));
     paintLayer(small.getContext('2d'), small.width, small.height, tint);
     const radius = bg.blur / 100 * 40;
+    if (!HAS_FILTER) {
+      c.drawImage(boxBlur(small, radius), x, y, w, h);
+      c.restore();
+      return;
+    }
     const soft = canvas(small.width, small.height), s = soft.getContext('2d');
     const m = radius * 2;
     s.drawImage(small, 0, 0);
