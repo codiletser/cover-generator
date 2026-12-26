@@ -21,7 +21,7 @@ Any layout works with any background.
 - Palette: one line in `js/data/palettes.js`. Stock item: one line in `js/lib/background.js`.
 
 ## Publish
-In the GitHub repo: Settings, Pages, deploy from the `main` branch, root folder.
+Live at https://codiletser.com/cover-generator/. A Cloudflare Worker serves the files of the `main` branch.
 
 ## Credits
 Free to use. Inspired by Apple Music and Spotify playlist covers and
