@@ -2,6 +2,8 @@
 
 By [codiletser](https://github.com/codiletser).
 
+Made with love for Mimi ♥
+
 Open `index.html` in a browser. No build step.
 
     index.html

@@ -322,7 +322,7 @@ function build() {
 }
 
 /* ---------- drag and drop ---------- */
-let last = null;
+let last = null, frame = 0;
 cv.onpointerdown = e => { if (cv.classList.contains('drag')) { last = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); } };
 cv.onpointerup = cv.onpointercancel = () => last = null;
 cv.onpointermove = e => {
@@ -331,7 +331,8 @@ cv.onpointermove = e => {
   photo.x = clamp(photo.x - (e.clientX - last[0]) / cv.clientWidth * 1.5);
   photo.y = clamp(photo.y - (e.clientY - last[1]) / cv.clientHeight * 1.5);
   last = [e.clientX, e.clientY];
-  render();
+  // At most one redraw per screen frame, so slow phones keep up with the finger
+  frame ||= requestAnimationFrame(() => { frame = 0; render(); });
 };
 document.ondragover = e => e.preventDefault();
 document.ondrop = e => { e.preventDefault(); setPhoto(e.dataTransfer.files[0]); };
