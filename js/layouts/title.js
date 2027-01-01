@@ -4,12 +4,13 @@ defineLayout('title', {
   fields: [
     ['title','text','Title (use | for a new line)','Today’s|Hits'],
     ['sub','text','Lighter second line (optional)',''],
-    ['pos','select','Position','bottom',{corner:'Small, top left (with logo)',top:'Top left',center:'Centered',bottom:'Bottom left'}],
+    ['pos','select','Position','bottom',{corner:'Small, top left (with logo)',top:'Top left',center:'Centered',bottom:'Bottom left',smallLeft:'Small, bottom left',smallRight:'Small, bottom right'}],
     ['shade','select','Darken behind text','auto',{auto:'On photos (bottom)',on:'Always (bottom)',off:'Never'}],
   ],
   render(c, S, s) {
     drawBackground(c, 0, 0, S, S);
-    const shade = s.pos === 'bottom' && (s.shade === 'on' || (s.shade === 'auto' && bg.type === 'photo'));
+    const low = s.pos === 'smallLeft' || s.pos === 'smallRight';
+    const shade = (s.pos === 'bottom' || low) && (s.shade === 'on' || (s.shade === 'auto' && bg.type === 'photo'));
     if (shade) {
       const g = c.createLinearGradient(0, S*0.5, 0, S);
       g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.72)');
@@ -22,6 +23,16 @@ defineLayout('title', {
       const color = ink(c, 0.04, 0.03, 0.4, 0.14);
       parts.forEach((line, i) => text(c, line, S*0.045, S*0.083 + i*small*1.18, small, S*0.6,
         paint(color, i === 0 && parts.length > 1 ? 0.7 : 1)));
+      drawLogo(c, S);
+      return;
+    }
+    if (low) {
+      // Same small pair of lines as the top corner, resting on the bottom
+      const small = S * 0.065, right = s.pos === 'smallRight';
+      const parts = [...s.title.split('|'), s.sub].filter(Boolean);
+      const color = ink(c, right ? 0.5 : 0.04, 0.8, 0.46, 0.16);
+      parts.forEach((line, i) => text(c, line, S*(right ? 0.955 : 0.045), S*0.945 - (parts.length - 1 - i)*small*1.18,
+        small, S*0.6, paint(color, i === 0 && parts.length > 1 ? 0.7 : 1), 600, right ? 'right' : 'left'));
       drawLogo(c, S);
       return;
     }

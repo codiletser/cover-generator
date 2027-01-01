@@ -1,7 +1,8 @@
 'use strict';
 // Current background, shared by every layout
 // Starts as the first stock item
-const bg = { type: 'waves', colors: [...PALETTES['New music']], seed: 19, blur: 0, filter: 'none', tint: '#4b7ac0' };
+const bg = { type: 'waves', colors: [...PALETTES['New music']], seed: 19, blur: 0, filter: 'none', tint: '#4b7ac0',
+  overlay: 0, overlayColor: '#000000' };
 
 // Ready-made backgrounds by section: [name, type, palette, seed]. They never change the layout.
 const STOCK = {
@@ -60,8 +61,16 @@ function paintLayer(c, w, h, tint) {
   } else c.drawImage(art, 0, 0, w, h);
 }
 
+// A see-through color layer on top, so text reads better and the picture keeps its colors
+function drawBackground(c, x, y, w, h, tint) {
+  paintBackground(c, x, y, w, h, tint);
+  if (!bg.overlay) return;
+  c.fillStyle = css(rgb(bg.overlayColor), bg.overlay / 100);
+  c.fillRect(x, y, w, h);
+}
+
 // Draws the background inside a box, blurred if asked
-function drawBackground(c, x, y, w, h, tint = bg.tint) {
+function paintBackground(c, x, y, w, h, tint = bg.tint) {
   c.save();
   c.beginPath(); c.rect(x, y, w, h); c.clip();
   if (!bg.blur) {

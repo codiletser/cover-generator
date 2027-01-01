@@ -169,8 +169,6 @@ function pickerPanel(form) {
   if (group === 'Photo') {
     form.append(dropZone());
     photoGallery(form);
-    if (photo.img) form.append(el('h2', {}, 'Adjust'), field('Zoom (drag the cover to move)',
-      slider(1, 3, photo.zoom, v => { photo.zoom = v; render(); })));
   }
 }
 
@@ -188,12 +186,19 @@ function dropZone() {
 
 function colorsDock(dock) {
   const blur = field('Blur', slider(0, 100, bg.blur, v => { bg.blur = v; render(); }));
+  // Blur and overlay work on every background
+  const layer = el('div', { className: 'row' }, blur,
+    field('Overlay', slider(0, 90, bg.overlay, v => { bg.overlay = v; render(); })),
+    field('Overlay color', color(bg.overlayColor, v => { bg.overlayColor = v; render(); })));
   if (bg.type === 'photo') {
     const row = el('div', { className: 'row' }, field('Photo filter', select({ none: 'Original', bw: 'Black & white', tint: 'Tinted' },
       bg.filter, v => { bg.filter = v; update(); })));
     if (bg.filter === 'tint' && current !== 'band')
       row.append(field('Tint color', color(bg.tint, v => { bg.tint = v; render(); })));
-    dock.append(row, blur);
+    dock.append(row);
+    if (photo.img) dock.append(field('Zoom (drag the cover to move)',
+      slider(1, 3, photo.zoom, v => { photo.zoom = v; render(); })));
+    dock.append(layer);
     return;
   }
   const type = BACKGROUNDS[bg.type];
@@ -202,7 +207,8 @@ function colorsDock(dock) {
     input.onchange = update;
     return field(label, input);
   })));
-  const tools = el('div', { className: 'tools' }, blur,
+  dock.append(layer);
+  const tools = el('div', { className: 'tools' },
     button('Rotate colors', () => {
       const used = type.colors.map(([i]) => i);
       const values = used.map(i => bg.colors[i]);
